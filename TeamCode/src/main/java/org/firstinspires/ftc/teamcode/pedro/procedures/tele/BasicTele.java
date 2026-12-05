@@ -1,17 +1,23 @@
 package org.firstinspires.ftc.teamcode.pedro.procedures.tele;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
-@TeleOp(name = "Basic Tele", group = "Tele")
+import org.firstinspires.ftc.teamcode.pedro.procedures.subsystems.Shooter;
+
+@Config
+@TeleOp(name = "Test Tele", group = "Test")
 public class BasicTele extends LinearOpMode {
 
+    public static double TARGET_RPM = Shooter.SHOOT_RPM;
+
     private static final double INTAKE_POWER = 1.0;
-    private static final double TRANSFER_POWER = 1.0;
-    private static final double SHOOTER_POWER_STEP = 0.05;
+    private static final double TRANSFER_POWER = 0.4;
+    private static final double SHOOTER_RPM_STEP = 50.0;
     private static final double TRIGGER_THRESHOLD = 0.05;
 
     private DcMotor frontLeft;
@@ -20,9 +26,8 @@ public class BasicTele extends LinearOpMode {
     private DcMotor backRight;
     private DcMotor intake;
     private DcMotor transfer;
-    private DcMotor shooter;
+    private Shooter shooter;
 
-    private double shooterPower = 0.9;
     private boolean dpadUpWasPressed = false;
     private boolean dpadDownWasPressed = false;
 
@@ -34,13 +39,11 @@ public class BasicTele extends LinearOpMode {
         backRight = hardwareMap.dcMotor.get("backR");
         intake = hardwareMap.dcMotor.get("intake");
         transfer = hardwareMap.dcMotor.get("transfer");
-        shooter = hardwareMap.dcMotor.get("shooter");
+        shooter = new Shooter(hardwareMap);
 
-        // Left side reversed to match chassis mounting / Pedro Constants / ftc-sim.
         frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
         backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
         transfer.setDirection(DcMotorSimple.Direction.REVERSE);
-        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
 
         frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -50,21 +53,24 @@ public class BasicTele extends LinearOpMode {
         waitForStart();
         if (isStopRequested()) return;
 
+        shooter.start();
+
         while (opModeIsActive()) {
             drive(gamepad1);
             runMechanisms(gamepad1);
 
-            telemetry.addData("Shooter power", shooterPower);
+            telemetry.addData("Target RPM", TARGET_RPM);
+            telemetry.addData("Actual RPM", shooter.getCurrentRPM());
+            telemetry.addData("Flywheel ready", shooter.isReady());
+            telemetry.addData("Boost", shooter.getActiveBoostState());
             telemetry.addData("Transfer", transfer.getPower());
-            telemetry.addData("Shooter", shooter.getPower());
             telemetry.addData("Intake", intake.getPower());
             telemetry.update();
         }
     }
 
     private void drive(Gamepad gamepad) {
-        // Left stick: forward/back (y) and strafe (x). Right stick: rotate (x).
-        double y = gamepad.left_stick_y;
+        double y = -gamepad.left_stick_y;
         double x = gamepad.left_stick_x;
         double rx = gamepad.right_stick_x;
 
@@ -79,12 +85,11 @@ public class BasicTele extends LinearOpMode {
         boolean dpadUp = gamepad.dpad_up;
         boolean dpadDown = gamepad.dpad_down;
 
-        // Dpad up/down tunes shooter power in steps (clamped 0–1).
         if (dpadUp && !dpadUpWasPressed) {
-            shooterPower = Math.min(1.0, shooterPower + SHOOTER_POWER_STEP);
+            TARGET_RPM += SHOOTER_RPM_STEP;
         }
         if (dpadDown && !dpadDownWasPressed) {
-            shooterPower = Math.max(0.0, shooterPower - SHOOTER_POWER_STEP);
+            TARGET_RPM = Math.max(0.0, TARGET_RPM - SHOOTER_RPM_STEP);
         }
         dpadUpWasPressed = dpadUp;
         dpadDownWasPressed = dpadDown;
@@ -100,12 +105,13 @@ public class BasicTele extends LinearOpMode {
             intake.setPower(0);
         }
 
+        // Right bumper: PIDF spool to target RPM. Left bumper: reverse unjam.
         if (gamepad.right_bumper) {
-            shooter.setPower(shooterPower);
+            shooter.update(TARGET_RPM, false, true);
         } else if (gamepad.left_bumper) {
-            shooter.setPower(-shooterPower);
+            shooter.setPower(-0.5);
         } else {
-            shooter.setPower(0);
+            shooter.update(0, false, false);
         }
 
         // Transfer follows intake direction while intake runs; otherwise A/X hold.
@@ -116,7 +122,7 @@ public class BasicTele extends LinearOpMode {
         } else if (gamepad.a) {
             transfer.setPower(TRANSFER_POWER);
         } else if (gamepad.x) {
-            transfer.setPower(-(0.5*TRANSFER_POWER));
+            transfer.setPower(-(0.5 * TRANSFER_POWER));
         } else {
             transfer.setPower(0);
         }
