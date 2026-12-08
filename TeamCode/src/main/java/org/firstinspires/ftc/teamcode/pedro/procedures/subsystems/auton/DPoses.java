@@ -20,8 +20,8 @@ public class DPoses {
         }
 
 
-        startD = poseFactory.of(32, 132, 270);
-        parkD = poseFactory.of(14, 120, 270);
+        startD = poseFactory.of(12, 132, 270);
+        parkD = poseFactory.of(12, 120, 270);
     }
 
     public Path shoot() {

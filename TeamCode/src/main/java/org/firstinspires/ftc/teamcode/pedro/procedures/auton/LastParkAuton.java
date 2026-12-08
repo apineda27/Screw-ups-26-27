@@ -21,12 +21,9 @@ public class LastParkAuton extends OpMode {
     private Follower follower;
     private final DPoses p = new DPoses(true);
 
-    private Path park() {
-        return line(p.startD,p.parkD).linear(p.startD, p.parkD);
-    }
     private Command autoRoutine() {
         return sequential(
-                follow(follower, park())
+                follow(follower, p.park())
         );
     }
 

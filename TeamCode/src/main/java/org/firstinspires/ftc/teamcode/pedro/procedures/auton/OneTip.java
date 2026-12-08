@@ -16,7 +16,7 @@ import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
-@Autonomous(name = "RedT1")
+@Autonomous(name = "T1")
 public class OneTip extends OpMode {
 
     private Robot robot;
@@ -25,10 +25,10 @@ public class OneTip extends OpMode {
 
     private Command shoot() {
         return race(
-                robot.shooter.shoot(),
+                robot.shooter.runPower(1),
                 sequential(
-                        waitMs(2000),
-                        race(robot.intake.launch(), waitMs(3000))
+                        waitMs(5000),
+                        race(robot.intake.launchPulse2(), waitMs(4500))
                 )
         );
     }

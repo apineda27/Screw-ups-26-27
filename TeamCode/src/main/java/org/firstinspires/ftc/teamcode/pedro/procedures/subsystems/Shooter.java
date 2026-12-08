@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 public class Shooter {
 
-    public static double SHOOT_RPM = 1750;
+    public static double SHOOT_RPM = 2900;
     public static double FLYWHEEL_kP = 0.0011;
     public static double FLYWHEEL_kI = 0.000001;
     public static double FLYWHEEL_kD = 0.0000012;
@@ -140,6 +140,15 @@ public class Shooter {
                 })
                 .setExecute(() -> update(SHOOT_RPM, false, true))
                 .setEnd(endCondition -> update(0, true, false))
+                .requiring(this);
+    }
+
+    /** Open-loop shooter at a fixed power until the command ends. */
+    public Command runPower(double power) {
+        return Command.build()
+                .setStart(() -> setPower(power))
+                .setExecute(() -> setPower(power))
+                .setEnd(endCondition -> setPower(0))
                 .requiring(this);
     }
 

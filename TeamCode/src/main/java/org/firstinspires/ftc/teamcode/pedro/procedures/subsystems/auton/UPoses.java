@@ -23,8 +23,8 @@ public class UPoses {
         shootU = poseFactory.of(56, 9.5, 90);
         grabSide1 = poseFactory.of(10,30,270);
         grabSide2 = poseFactory.of(10,10,270);
-        grabMid1 = poseFactory.of(10,30,270);
-        grabMid2 = poseFactory.of(10,30,270);
+        grabMid1 = poseFactory.of(28,62,270);
+        grabMid2 = poseFactory.of(10,62,270);
         parkU = poseFactory.of(14, 92, 90);
         parkCU = poseFactory.of(13, 56, 90);
     }
