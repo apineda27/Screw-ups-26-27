@@ -50,16 +50,5 @@ public class UPoses {
     public Path park() {
         return curve(shootU, parkCU, parkU).linear(shootU, parkU);
     }
-    public List<Path> paths() {
-        return Arrays.asList(
-                park(),
-                shoot(),
-                shoot2(),
-                shoot3(),
-                grabSide1(),
-                grabSide2(),
-                grabSide3()
-        );
-    }
 
 }

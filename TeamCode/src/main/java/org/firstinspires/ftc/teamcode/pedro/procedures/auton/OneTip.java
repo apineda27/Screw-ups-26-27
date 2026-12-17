@@ -25,10 +25,10 @@ public class OneTip extends OpMode {
 
     private Command shoot() {
         return race(
-                robot.shooter.runPower(1),
+                robot.shooter.shoot(),
                 sequential(
-                        waitMs(5000),
-                        race(robot.intake.launchPulse2(), waitMs(4500))
+                        waitMs(3000),
+                        race(robot.intake.launch(), waitMs(4500))
                 )
         );
     }

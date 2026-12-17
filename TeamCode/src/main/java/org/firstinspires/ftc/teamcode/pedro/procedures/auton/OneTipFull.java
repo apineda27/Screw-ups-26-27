@@ -25,7 +25,7 @@ public class OneTipFull extends OpMode {
 
     private Command shoot() {
         return race(
-                robot.shooter.runPower(1),
+                robot.shooter.shoot(),
                 sequential(
                         waitMs(4000),
                         race(robot.intake.launchPulsed(), waitMs(4000))

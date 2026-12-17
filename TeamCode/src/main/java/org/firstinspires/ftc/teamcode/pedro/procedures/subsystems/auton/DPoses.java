@@ -30,12 +30,5 @@ public class DPoses {
     public Path park() {
         return line(startD, parkD).linear(startD, parkD);
     }
-    public List<Path> paths() {
-        return Arrays.asList(
-                park(),
-                shoot()
-
-        );
-    }
 
 }
